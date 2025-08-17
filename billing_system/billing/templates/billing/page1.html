@@ -1,0 +1,72 @@
+{% extends 'billing/base.html' %}
+{% block content %}
+<style>
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  } 
+</style>
+<form method="POST" action="{% url 'generate_bill' %}">
+  {% csrf_token %}
+  <div class="card">
+    <h3>Customer</h3>
+    <div class="row">
+      <label>Email:</label>
+      <input type="email" name="email" placeholder="customer@example.com" required>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Products</h3>
+    <div id="products">
+      <div class="row product-line">
+        <input type="text" name="product_id[]" placeholder="Product ID (e.g., P001)" required>
+        <input type="number" name="quantity[]" placeholder="Qty" min="1" required>
+        <button type="button" class="btn btn-danger" onclick="removeLine(this)">Remove</button>
+      </div>
+    </div>
+    <button type="button" class="btn" onclick="addLine()">Add New</button>
+    <p class="muted">Use product IDs shown in admin or seeded: P001, P002, P003, P004.</p>
+  </div>
+
+  <div class="card">
+    <h3>Denominations (Given by Customer)</h3>
+    <div style="display: block;">
+      {% for d in denoms %}
+      <div style="margin-bottom: 1rem;margin-left: 10%;">
+        <label>₹{{ d.value }}</label>
+        <input type="number" name="denom_{{ d.value }}" min="0" placeholder="Count">
+      </div>
+      {% endfor %}
+    </div>
+    <div class="sep"></div>
+    <div class="row">
+      <label>Cash paid by customer:</label>
+      <input type="number" name="paid_amount" step="" min="0" required>
+    </div>
+    <p class="muted">Assumption: Paid amount must equal the sum of denomination counts.</p>
+  </div>
+
+  <div class="card">
+    <button type="submit" class="btn btn-primary">Generate Bill</button>
+  </div>
+</form>
+
+<script>
+function addLine() { 
+  const html = `<div class="row product-line">
+      <input type="text" name="product_id[]" placeholder="Product ID (e.g., P001)" required>
+      <input type="number" name="quantity[]" placeholder="Qty" min="1" required>
+      <button type="button" class="btn btn-danger" onclick="removeLine(this)">Remove</button>
+    </div>`;
+  document.getElementById('products').insertAdjacentHTML('beforeend', html);
+}
+function removeLine(btn) {
+  const row = btn.closest('.product-line');
+  if (document.querySelectorAll('.product-line').length > 1) {
+    row.remove();
+  }
+}
+</script>
+{% endblock %}
